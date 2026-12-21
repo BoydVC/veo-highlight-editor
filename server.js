@@ -6,6 +6,7 @@ const { spawn } = require('child_process');
 const ffprobePath = require('ffprobe-static').path;
 const { exportClip, stitchClips, probeMeta, encoderName } = require('./lib/exporter');
 const jobs = require('./lib/jobs');
+const { findPlays } = require('./lib/plays');
 const { renderCaption, REFUSED_GATES } = require('./lib/captions');
 const presetsReady = import('./public/js/presets.js'); // export formats, shared with the browser
 
@@ -179,6 +180,27 @@ app.post('/api/project', (req, res) => {
   const { video, data } = req.body;
   writeProject(projectFile(video), data);
   res.json({ ok: true });
+});
+
+// ---- play finder (queued like an export; see lib/plays.js) ----------------------
+// The scan's result is its own file beside the project, so an autosave can't overwrite it.
+// Which plays were kept or skipped is saved by the browser in the project itself.
+const playsFile = videoPath => projectFile(videoPath).replace(/\.json$/, '.plays.json');
+app.get('/api/plays', (req, res) => {
+  res.json(readJson(playsFile(req.query.video || '')) || { plays: null });
+});
+app.post('/api/plays', (req, res) => {
+  const videoPath = gamePath(req.body.videoPath);
+  if (!videoPath) return res.status(400).json({ error: 'game video not found in games folder' });
+  const outPath = playsFile(videoPath);
+  const job = jobs.enqueue({
+    type: 'plays', name: path.basename(videoPath, path.extname(videoPath)), file: path.basename(outPath), outPath, ref: videoPath,
+    run: async ({ outPath: part, signal, onProgress }) => {
+      const found = await findPlays(videoPath, { signal, onProgress });
+      fs.writeFileSync(part, JSON.stringify({ scannedAt: new Date().toISOString(), ...found }, null, 2));
+    },
+  });
+  res.json({ jobId: job.id });
 });
 
 // ---- export (queued — see lib/jobs.js) ---------------------------------------

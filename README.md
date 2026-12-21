@@ -37,6 +37,7 @@ A label that is not one of the built-in play names stays off the sample caption 
 
 | Step | How |
 |---|---|
+| Find plays (lacrosse) | **Find Plays** → Claude lists the game's draws and goals in 1 to 3 minutes → **Review**: `Y` keep, `N` skip, `U` undo, `1`–`9` keep with another label, `I`/`O` move the start or end first |
 | Scan the game | `Space` play, `L` cycles 1×/2×/4×/8×/16× (last speed is remembered), `J` back 10s, `Shift+←→` 1s |
 | Found a play | `I` at the start, `O` at the end, `C` → clip created & auto-named |
 | Fine trim | `←→` step one frame (33 ms); `,`/`.` nudge IN, `Shift+,`/`.` nudge OUT |
@@ -51,6 +52,21 @@ A label that is not one of the built-in play names stays off the sample caption 
 | Compilation | **🎞 Compilation Builder** — all exported clips from every game: check, reorder with ▲▼, stitch |
 | Transitions | builder dropdown: hard cut, crossfade, fade through black, slide, circle reveal (0.5 s) |
 | Intro/Outro | builder cards: photo + kicker/title/subtitle text on a dark highlight card, 3.5 s each |
+
+## Find Plays
+
+Claude looks through a whole lacrosse game and lists every draw and goal it sees, so you review
+about 25 short clips instead of scrubbing. Each one loops at 2× until you answer, and your answers
+are saved, so you can stop and come back.
+
+- **What is sent:** small still pictures (one every 4 seconds), through the Claude Code login on
+  this PC. The video itself stays here. Nothing is sent until you press **Find plays** in the dialog.
+- **Needs:** [Claude Code](https://claude.com/claude-code) installed and signed in. No API key. One
+  game uses roughly 100,000 to 140,000 tokens of your plan.
+- **Measured** on four games against clips made by hand: 20 of 20 draw wins and 7 of 9 goals. Goal
+  times can be about 10 seconds late, so review starts early; press `I` at the real start.
+- **It does not** find steals or ground balls, or know which plays are your player's.
+- Check it on your own games with `node tools/plays-score.js` (this uses Claude).
 
 ## Social export presets
 
@@ -116,6 +132,8 @@ devices on your network can't reach it.
 `node test-captions.js` checks the three EXAMPLE presets, Hold versus Apply, and the share-intent placeholder (no server).
 `node test-gates.js` checks that `invent_upload`, `auto_post`, and `share_external` stay **403** (it starts the server if needed).
 `node test-presets.js` checks preset labels, crop math, and Hold/Apply (no server needed).
+`node test-plays.js` checks the play finder with a stand-in for Claude (no server, no usage).
+`node test-review.js` drives the play review screen (server running; not at the same time as `test-ui.js`).
 `node test-export.js` (with the server running) round-trips a tracked export,
 a plain cut, a 9:16 export, a 1:1 export, a caption sidecar, and a stitch against a synthetic test video;
 `node test-ui.js` drives the real UI with Playwright, including preset hold and Apply, caption hold and Apply, and the share sheet.

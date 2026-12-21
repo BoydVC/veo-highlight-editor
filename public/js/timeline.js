@@ -55,6 +55,12 @@ export function drawTimeline() {
     }
   }
 
+  // plays found but not judged yet: small ticks along the top edge
+  ctx.fillStyle = TL.anchor;
+  for (const p of state.plays || []) {
+    if (!state.playReview[p.id]) ctx.fillRect(xOf(p.t) - 1, 0, 3, 5);
+  }
+
   // pending in/out marks
   if (state.inMs != null) { ctx.strokeStyle = TL.in; ctx.lineWidth = 2; const x = xOf(state.inMs / 1000); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
   if (state.outMs != null) { ctx.strokeStyle = TL.out; ctx.lineWidth = 2; const x = xOf(state.outMs / 1000); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }

@@ -2,7 +2,9 @@
 import { createClip, selected, deleteClip, moveClip, nudge, assignLabel } from './clips.js';
 import { $, video, state, toast } from './core.js';
 import { exportClip } from './export.js';
+import { keepPlay, skipPlay, prevPlay, exitReview } from './plays.js';
 import { stepFrames, jump, togglePlay, setSpeed, setIn, setOut } from './player.js';
+import { settings } from './settings.js';
 import { enterTracking, exitTracking, undoAnchor } from './tracking.js';
 
 // ---------- keyboard ---------------------------------------------------------------
@@ -18,6 +20,16 @@ document.addEventListener('keydown', e => {
     if (k === 'u' || k === 'backspace') { undoAnchor(); e.preventDefault(); return; }
     if (k === ' ') { e.preventDefault(); return; } // no accidental playback while tracking
     return;
+  }
+
+  // review mode adds Y / N / U / Esc; I, O, play and seek keys keep working underneath
+  if (state.reviewing) {
+    if (k === 'y') { keepPlay(); return; }
+    if (k === 'n') { skipPlay(); return; }
+    if (k === 'u' || k === 'backspace') { prevPlay(); e.preventDefault(); return; }
+    if (k === 'escape') { exitReview(); e.preventDefault(); return; }
+    if (/^[1-9]$/.test(k)) { const l = settings.labels[parseInt(k, 10) - 1]; if (l) keepPlay(l); return; }
+    if ('cte,.'.includes(k) || k === 'delete') return; // these act on a clip, not on the play being judged
   }
 
   switch (k) {

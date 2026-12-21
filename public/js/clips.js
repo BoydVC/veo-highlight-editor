@@ -54,9 +54,9 @@ export function autoName(clip, idx) {
   return `${state.videoName} ${n}${clip.label ? ' ' + clip.label : ''}`.replace(/ {2,}/g, ' ');
 }
 
-export function createClip() {
+export function createClip(label = null) {
   if (state.inMs == null || state.outMs == null) return toast('Set In (I) and Out (O) first', true);
-  const clip = { id: uid(), name: '', custom: false, inMs: state.inMs, outMs: state.outMs, label: null, anchors: [], exportedFile: null };
+  const clip = { id: uid(), name: '', custom: false, inMs: state.inMs, outMs: state.outMs, label, anchors: [], exportedFile: null };
   // insert at the timeline-sorted spot without re-sorting, so manual reordering survives
   const at = state.clips.findIndex(x => x.inMs > clip.inMs);
   at === -1 ? state.clips.push(clip) : state.clips.splice(at, 0, clip);
@@ -65,6 +65,7 @@ export function createClip() {
   state.inMs = state.outMs = null;
   renderClips(); drawTimeline(); saveProject();
   toast(`✂ Clip created (${((clip.outMs - clip.inMs) / 1000).toFixed(2)}s) — press 1–9 to label, T to track`);
+  return clip;
 }
 
 export function renameAuto() {

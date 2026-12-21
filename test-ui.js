@@ -270,7 +270,8 @@ async function launchBrowser() {
   await page.waitForSelector('.brow');
   const rows = await page.$$eval('.brow', els => els.map(el => el.textContent.trim()));
   console.log('builder rows:', rows.length);
-  const chips = await page.$$eval('.brow .chip', els => els.map(el => el.textContent).sort());
+  // only this test's own exports: a PC in real use has other clips in the list
+  const chips = await page.$$eval('.brow', els => els.filter(el => el.querySelector('.bname').textContent.startsWith('_test/')).map(el => el.querySelector('.chip').textContent).sort());
   if (chips.join() !== '16:9,1:1') throw new Error('builder chips: ' + chips.join()); // sorted as text
   console.log('builder chips:', chips.join(' '), '| warning:', await page.$eval('#builderWarn', el => el.textContent.slice(0, 30)));
   await page.click('#closeBuilder');

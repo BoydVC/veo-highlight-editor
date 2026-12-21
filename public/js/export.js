@@ -5,6 +5,7 @@ import { renderClips } from './clips.js';
 import { $, TEST_RUN, state, toast } from './core.js';
 import { presetById } from './presets.js';
 import { exportFormat, exportPreset, presetSnapshot } from './player.js';
+import { onPlaysJob } from './plays.js';
 import { saveProject } from './project.js';
 import { settings } from './settings.js';
 
@@ -36,7 +37,8 @@ jobEvents.onmessage = e => {
   jobsSeen.set(j.id, j);
   const mine = state.clips.filter(c => c.jobId === j.id);
   mine.forEach(syncClipJob);
-  if (stitchJobs.has(j.id)) onStitchJob(j);
+  if (j.type === 'plays') onPlaysJob(j);
+  else if (stitchJobs.has(j.id)) onStitchJob(j);
   else if (!mine.length && myJobs.has(j.id) && j.status === 'done') toast('✓ Exported ' + j.name);
   else if (!mine.length && myJobs.has(j.id) && j.status === 'failed') toast(`✗ ${j.name}: ${j.error}`, true, 6000);
   if (exportBatch) checkBatch();
@@ -78,7 +80,7 @@ export function renderJobsPill() {
   const waiting = live.length - (run ? 1 : 0);
   // the pill truncates on narrow windows; the tooltip keeps the full text
   $('jobsText').textContent = $('jobsText').title =
-    (run ? `${run.type === 'stitch' ? 'Stitching' : 'Exporting'} ${run.name} · ${Math.round(run.progress * 100)}%` : 'Starting…') +
+    (run ? `${{ stitch: 'Stitching', plays: 'Finding plays in' }[run.type] || 'Exporting'} ${run.name} · ${Math.round(run.progress * 100)}%` : 'Starting…') +
     (waiting ? ` · ${waiting} queued` : '');
   $('jobsPill').style.setProperty('--p', run ? run.progress : 0);
   $('jobCancel').onclick = () => { if (run) cancelJob(run.id); };

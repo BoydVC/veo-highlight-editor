@@ -2,6 +2,7 @@
 import { resetThumbs, renderClips } from './clips.js';
 import { $, video, state, fmtTime, toast } from './core.js';
 import { syncClipJob } from './export.js';
+import { exitReview, loadPlays } from './plays.js';
 import { restoreSpeed } from './player.js';
 import { drawTimeline } from './timeline.js';
 import { exitTracking } from './tracking.js';
@@ -22,6 +23,7 @@ export async function loadVideo(encPath) {
   // close out the current game first: a save still pending (or queued by leaving tracking)
   // must not fire after state.videoPath changes, or it writes these clips into the new game
   exitTracking(true);
+  exitReview(true);
   flushSave();
   state.videoPath = p;
   state.videoName = p.split(/[\\/]/).pop().replace(/\.[^.]+$/, '');
@@ -44,10 +46,12 @@ export async function loadVideo(encPath) {
   const proj = await fetch('/api/project?video=' + encodeURIComponent(p)).then(r => r.json());
   if (proj.notice) toast(proj.notice, true, 8000);
   state.clips = proj.clips || [];
+  state.playReview = proj.playReview || {};
   state.selectedId = state.clips[0] ? state.clips[0].id : null;
   state.clips.forEach(syncClipJob); // reattach exports still running from before a reload
   renderClips();
   drawTimeline();
+  await loadPlays();
 }
 
 // Autosave is debounced (700 ms after the last change). flushSave() sends a pending save
@@ -59,7 +63,7 @@ function postProject(keepalive) {
   return fetch('/api/project', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     keepalive, // lets the request outlive a closing page (browsers cap these at 64 KB)
-    body: JSON.stringify({ video: state.videoPath, data: { clips: state.clips } }),
+    body: JSON.stringify({ video: state.videoPath, data: { clips: state.clips, playReview: state.playReview } }),
   }).catch(() => toast('Autosave failed', true));
 }
 export function saveProject() {

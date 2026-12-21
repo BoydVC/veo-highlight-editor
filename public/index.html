@@ -21,6 +21,7 @@
     <span id="jobsText"></span>
     <button id="jobCancel" class="icon-btn" title="Cancel the running job">✕</button>
   </span>
+  <button id="findPlaysBtn" class="hidden" title="Claude looks through the whole game and lists the draws and goals (lacrosse)">Find Plays</button>
   <button id="settingsBtn">Badge &amp; Settings</button>
   <button id="exportAllBtn" class="accent">Export All Clips</button>
   <button id="builderBtn">Compilation Builder</button>
@@ -50,6 +51,15 @@
           <option value="15" selected>+15 frames (~0.5s)</option>
           <option value="30">+30 frames (~1s)</option>
         </select>
+      </div>
+      <div id="reviewBanner" class="hidden" role="status">
+        <span id="reviewCount" class="meta"></span>
+        <strong id="reviewLabel"></strong>
+        <span id="reviewTime" class="meta"></span>
+        <button id="reviewYes" class="accent" title="Keep it as a clip. Press I or O first to change where it starts or ends">Keep<kbd>Y</kbd></button>
+        <button id="reviewNo" title="Skip this play">Skip<kbd>N</kbd></button>
+        <button id="reviewBack" title="Go back to the previous play and undo that answer">Undo<kbd>U</kbd></button>
+        <button id="reviewDone" title="Stop for now. Your answers are saved">Done<kbd>Esc</kbd></button>
       </div>
       <div id="dropHint">
         <span class="big">🎬</span>
@@ -121,6 +131,7 @@
         <span><b>1–9</b> label selected clip</span><span><b>T</b> track selected clip</span>
         <span><b>, .</b> nudge IN ∓/± frame</span><span><b>Shift+, .</b> nudge OUT ∓/± frame</span>
         <span><b>E</b> export selected clip</span><span><b>U</b> undo anchor (tracking)</span>
+        <span><b>Y</b>/<b>N</b> keep or skip (reviewing plays)</span><span><b>1–9</b> keep with another label (reviewing)</span>
         <span><b>Caption</b> hold a preset, then Apply</span><span><b>Share</b> copy, or a placeholder</span>
         <span><b>Alt+↑↓</b> reorder selected clip</span><span><b>drag video</b> shift 9:16 / 1:1 crop</span>
       </div>
@@ -233,6 +244,16 @@
     <button type="button" id="copyCaptionBtn">Copy caption</button>
     <button type="button" id="openShareIntent">Open share intent</button>
     <button type="button" id="closeShare">Close</button>
+  </menu>
+</dialog>
+
+<dialog id="playsDlg">
+  <h3>Find plays in this game</h3>
+  <p>Claude looks through the whole game and lists the draws and goals, usually in 1 to 3 minutes. You then keep or skip each one.</p>
+  <p class="meta">Small still pictures from the game are sent to Claude through your Claude Code login. The video stays on this PC. It does not find steals or ground balls, and it does not know which plays are your player's.</p>
+  <menu>
+    <button type="button" id="playsCancel">Cancel</button>
+    <button type="button" id="playsStart" class="accent">Find plays</button>
   </menu>
 </dialog>
 

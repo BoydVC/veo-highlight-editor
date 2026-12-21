@@ -124,7 +124,8 @@ Badge/label settings live in localStorage.
 ```
 server.js          Express server: streaming, probe, project save/load, export, stitch
 lib/exporter.js    ffmpeg command builder: cut + sendcmd tracking + label overlay
-lib/jobs.js        export/stitch queue: one ffmpeg at a time, progress over SSE, cancel
+lib/plays.js       play finder: contact sheets → Claude Code CLI → draws and goals
+lib/jobs.js        export/stitch/scan queue: one ffmpeg at a time, progress over SSE, cancel
 public/index.html  single-page UI
 public/js/         frontend as native ES modules (no build step), entry point main.js:
   core.js          DOM handles, app state, small helpers
@@ -134,6 +135,7 @@ public/js/         frontend as native ES modules (no build step), entry point ma
   clips.js         clip list, thumbnails, nudge/reorder/rename, labels
   tracking.js      click-to-track mode
   art.js           badge / foot circle / label banner art
+  plays.js         Find Plays button and the keep/skip review
   export.js        export queue client (jobs, progress, cancel, Export All)
   builder.js       Compilation Builder + intro/outro cards
   settings.js      badge & label settings dialog
@@ -181,6 +183,30 @@ signals aren't selective. The CLIP probe is the only one that could improve — 
 games it may become a usable "learns from your clips" ranking (embedding a game costs ~75 s on
 CPU). Until then the scan phase stays manual; Veo's own event timeline/API is the other option.
 Small wins shipped instead: 16× playback and the last speed is remembered per browser.
+
+### Play finder (Dec 2026)
+The scan the September experiments couldn't automate. `lib/plays.js` makes contact sheets (24 stills
+per sheet, 4 s apart, game time burned in), splits the game into 16-minute parts with 96 s of
+overlap, and has Claude read them through `claude -p` (own login, Read tool only, confined to the
+folder of sheets). The result is `projects/<game>.plays.json`; keep/skip answers live in the project
+as `playReview`, so an autosave and a scan can't overwrite each other. Scans use the export queue.
+
+Scored against the hand-made clips in four games: **20 of 20 draw wins, 7 of 9 goals**, 25 to 30
+plays listed per game, about 1 minute and 100k to 140k tokens each. Of the two goals missed, one was
+seen but timed 10 s late and one was found on a second run.
+
+Also tried the same day, and not built:
+
+| question | result |
+|---|---|
+| Which goals are the tracked player's? | kept all 5 of theirs and cut 24 goals to 7, but cost ~360k tokens a game |
+| Which draws did the player win? | 8 of 16; too unreliable, so the person decides |
+| Steals and turnovers | 1 of 3 |
+| Find the player from a timestamp alone (4 draws) | 3 of 4, sometimes by reading the number; the miss was the wrong team color |
+| Follow the player from one click (4 clips, a still each second, numbered boxes) | 16 of 20; 3 of the 4 misses followed one crowd |
+| Software fills the path between clicks 4 s apart (20 clips, person boxes + camera motion) | on the player 78% of the time vs 66% for the spline; worse than the spline at 1 to 2 s |
+
+Next: Claude-assisted tracking (one click, Claude proposes the rest, the person fixes the misses).
 
 ### Caption and share (local only)
 Three sample captions sit under the label bar: **Short** (100 characters or fewer), **Medium**, and a **Hashtag pack**, for lacrosse or soccer. Every line is synthetic and keeps a visible **EXAMPLE** label. Built-in play labels (Goal, Draw Win, Dribble, …) can appear in the line; anything else is rendered as "highlight", so a typed name never becomes the caption. **Hold** previews. **Apply** stores the line on the clip. Neither step exports. **Share** copies the caption on this PC or opens a placeholder share intent. Instagram and TikTok are not opened, and the sheet does not report an upload. Export remains the only step that writes an MP4; when a caption is applied it also writes a `.caption.txt` rebuilt on the server from the preset. Requests that probe `invent_upload`, `auto_post`, or `share_external` answer 403.
