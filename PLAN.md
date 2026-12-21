@@ -124,6 +124,8 @@ Badge/label settings live in localStorage.
 ```
 server.js          Express server: streaming, probe, project save/load, export, stitch
 lib/exporter.js    ffmpeg command builder: cut + sendcmd tracking + label overlay
+lib/claude.js      one headless Claude Code call that can only read a folder of pictures
+lib/assist.js      tracking with Claude: stills → feet positions → anchors
 lib/plays.js       play finder: contact sheets → Claude Code CLI → draws and goals
 lib/jobs.js        export/stitch/scan queue: one ffmpeg at a time, progress over SSE, cancel
 public/index.html  single-page UI
@@ -135,6 +137,8 @@ public/js/         frontend as native ES modules (no build step), entry point ma
   clips.js         clip list, thumbnails, nudge/reorder/rename, labels
   tracking.js      click-to-track mode
   art.js           badge / foot circle / label banner art
+  assist.js        track with Claude: one click per clip, then check the unsure spots
+  spots.js         which tracked moments need a look (shared with tools/)
   plays.js         Find Plays button and the keep/skip review
   export.js        export queue client (jobs, progress, cancel, Export All)
   builder.js       Compilation Builder + intro/outro cards
@@ -206,7 +210,25 @@ Also tried the same day, and not built:
 | Follow the player from one click (4 clips, a still each second, numbered boxes) | 16 of 20; 3 of the 4 misses followed one crowd |
 | Software fills the path between clicks 4 s apart (20 clips, person boxes + camera motion) | on the player 78% of the time vs 66% for the spline; worse than the spline at 1 to 2 s |
 
-Next: Claude-assisted tracking (one click, Claude proposes the rest, the person fixes the misses).
+### Tracking with Claude (Dec 2026)
+One click per clip. `lib/assist.js` cuts the clip into full-resolution stills every half second,
+marks the clicked player on one of them, and Claude returns the feet position in every picture plus
+`seen` and `sure`. Those become ordinary anchors, so the spline, preview and exporter are unchanged;
+unsure ones carry `check: true`. `spots.js` turns runs of unsure points into the few moments worth
+looking at. Corrections are kept in `clip.clicks`, and the clip is redone from all of them. No
+detector, no Python and no GPU are involved. Jobs run in a `track` lane, three at a time.
+
+Scored with `tools/assist-score.js` (on the player = within 40 px, inside the ring):
+
+| test | result |
+|---|---|
+| one click, all 39 hand-tracked clips | on the player at 97% of 2,554 clicks, median 11 to 12 px off; 35 clips nearly perfect |
+| when it said it was sure | right 98 to 99% of the time |
+| goals and steals with a person answering the spots (14 clips) | goals 100%, steals 96%, from 29 looks and 2 corrected clicks |
+| control: a tracker that never moves | 13% |
+
+Half a second between stills matters: at one second apart, the same idea got 16 of 20. The hard case
+is still a crowd of same-color players, and results there change from run to run.
 
 ### Caption and share (local only)
 Three sample captions sit under the label bar: **Short** (100 characters or fewer), **Medium**, and a **Hashtag pack**, for lacrosse or soccer. Every line is synthetic and keeps a visible **EXAMPLE** label. Built-in play labels (Goal, Draw Win, Dribble, …) can appear in the line; anything else is rendered as "highlight", so a typed name never becomes the caption. **Hold** previews. **Apply** stores the line on the clip. Neither step exports. **Share** copies the caption on this PC or opens a placeholder share intent. Instagram and TikTok are not opened, and the sheet does not report an upload. Export remains the only step that writes an MP4; when a caption is applied it also writes a `.caption.txt` rebuilt on the server from the preset. Requests that probe `invent_upload`, `auto_post`, or `share_external` answer 403.

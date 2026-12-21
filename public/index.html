@@ -51,6 +51,15 @@
           <option value="15" selected>+15 frames (~0.5s)</option>
           <option value="30">+30 frames (~1s)</option>
         </select>
+        <button id="trackAssist" title="Hand the clicks so far to Claude, which follows the player through the rest of the clip">Finish with Claude<kbd>A</kbd></button>
+      </div>
+      <div id="assistBanner" class="hidden" role="status">
+        <span id="assistCount" class="meta"></span>
+        <strong id="assistAsk"></strong>
+        <span id="assistHint" class="meta"></span>
+        <button id="assistYes" class="accent" title="The ring is on the right player">Yes<kbd>Y</kbd></button>
+        <button id="assistSkip" title="Leave this clip untracked for now">Skip<kbd>S</kbd></button>
+        <button id="assistDone" title="Stop for now">Stop<kbd>Esc</kbd></button>
       </div>
       <div id="reviewBanner" class="hidden" role="status">
         <span id="reviewCount" class="meta"></span>
@@ -131,6 +140,7 @@
         <span><b>1–9</b> label selected clip</span><span><b>T</b> track selected clip</span>
         <span><b>, .</b> nudge IN ∓/± frame</span><span><b>Shift+, .</b> nudge OUT ∓/± frame</span>
         <span><b>E</b> export selected clip</span><span><b>U</b> undo anchor (tracking)</span>
+        <span><b>A</b> finish with Claude (tracking)</span><span><b>Y</b>/<b>S</b> yes / skip (Claude tracking)</span>
         <span><b>Y</b>/<b>N</b> keep or skip (reviewing plays)</span><span><b>1–9</b> keep with another label (reviewing)</span>
         <span><b>Caption</b> hold a preset, then Apply</span><span><b>Share</b> copy, or a placeholder</span>
         <span><b>Alt+↑↓</b> reorder selected clip</span><span><b>drag video</b> shift 9:16 / 1:1 crop</span>
@@ -140,6 +150,10 @@
 
   <aside id="clipPane">
     <h2>Clips <span id="clipCount"></span></h2>
+    <div id="assistBar">
+      <button id="assistTrackBtn" class="hidden" title="Click your player once in each clip and Claude follows them">Track with Claude</button>
+      <button id="assistCheckBtn" class="hidden" title="Look at the moments Claude wasn't sure about">Check spots</button>
+    </div>
     <div id="clipList"></div>
   </aside>
 </main>

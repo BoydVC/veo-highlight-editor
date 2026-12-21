@@ -1,4 +1,5 @@
 // Click-to-track mode: one click per anchor, auto-advancing the video.
+import { exitAssist } from './assist.js';
 import { once, renderClips } from './clips.js';
 import { $, video, overlay, wrap, state, clamp, frameDur, toast, videoRect } from './core.js';
 import { drawOverlay } from './player.js';
@@ -8,8 +9,11 @@ import { saveProject } from './project.js';
 export function enterTracking(clipId) {
   const c = state.clips.find(x => x.id === clipId);
   if (!c) return;
+  if (c.trackJobId) return toast('Claude is tracking this clip. Press Stop on it first', true);
+  exitAssist(true);
   if (c.anchors && c.anchors.length && !confirm('This clip already has anchors. Re-track from scratch?')) return;
   c.anchors = [];
+  delete c.clicks;
   state.selectedId = clipId;
   state.tracking = { clipId };
   video.pause();

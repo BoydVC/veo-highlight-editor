@@ -1,5 +1,6 @@
 // Clip list: thumbnails, create/rename/reorder/nudge, review, labels.
 import { $, video, overlay, state, clamp, frameDur, fmtTime, toast, uid, escapeHtml } from './core.js';
+import { renderAssistBar } from './assist.js';
 import { jobProgress, cancelJob, exportClip } from './export.js';
 import { saveProject } from './project.js';
 import { settings } from './settings.js';
@@ -131,7 +132,9 @@ export function renderClips() {
           <button data-act="dn" title="Move down in export order (Alt+↓)">▼</button>
           <button data-act="go" title="Jump to the clip start">Go</button>
           <button data-act="play" title="Play the clip with the overlay preview">Review</button>
-          <button data-act="track" title="Track the player through this clip (T)">Track</button>
+          ${c.trackJobId
+            ? '<button data-act="track" title="Stop Claude tracking this clip">Stop</button>'
+            : '<button data-act="track" title="Track the player through this clip (T)">Track</button>'}
           ${c.jobId
             ? '<button data-act="export" title="Cancel this export">Cancel</button>'
             : '<button data-act="export" title="Export this clip (E)">Export</button>'}
@@ -148,11 +151,12 @@ export function renderClips() {
     div.querySelector('[data-act=dn]').onclick = () => moveClip(c.id, 1);
     div.querySelector('[data-act=go]').onclick = () => { state.selectedId = c.id; video.currentTime = c.inMs / 1000; renderClips(); };
     div.querySelector('[data-act=play]').onclick = () => reviewClip(c);
-    div.querySelector('[data-act=track]').onclick = () => enterTracking(c.id);
+    div.querySelector('[data-act=track]').onclick = () => c.trackJobId ? cancelJob(c.trackJobId) : enterTracking(c.id);
     div.querySelector('[data-act=export]').onclick = () => c.jobId ? cancelJob(c.jobId) : exportClip(c);
     div.querySelector('[data-act=del]').onclick = () => deleteClip(c.id);
     list.appendChild(div);
   }
+  renderAssistBar();
   afterRender();
 }
 

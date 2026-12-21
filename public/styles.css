@@ -169,16 +169,18 @@ main { flex: 1; display: flex; min-height: 0; }
 #trackBanner b { color: #fff; font-weight: 600; }
 #trackBanner select { padding: 2px 24px 2px 8px; font-size: 11.5px; }
 
-#reviewBanner {
+#reviewBanner, #assistBanner {
   position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 2;
   background: rgba(14, 16, 22, .88); backdrop-filter: blur(8px); border: 1px solid var(--gold);
   padding: 6px 8px 6px 14px; border-radius: 999px; box-shadow: var(--shadow);
   font-size: 13px; display: flex; gap: 10px; align-items: center; white-space: nowrap;
 }
-#reviewBanner strong { color: var(--gold); }
-#reviewBanner button { border-radius: 999px; padding: 4px 10px; font-size: 12px; }
+#reviewBanner strong, #assistBanner strong { color: var(--gold); }
+#reviewBanner button, #assistBanner button, #trackBanner button { border-radius: 999px; padding: 4px 10px; font-size: 12px; }
 #findPlaysBtn.todo { border-color: var(--gold); color: var(--gold); font-weight: 600; }
 #playsDlg { max-width: 460px; }
+#assistBar { display: flex; gap: 6px; }
+#assistBar button { flex: 1; margin-bottom: 8px; border-color: var(--gold); color: var(--gold); font-weight: 600; font-size: 12px; }
 
 #dropHint {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;

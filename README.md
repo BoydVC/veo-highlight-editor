@@ -44,6 +44,7 @@ A label that is not one of the built-in play names stays off the sample caption 
 | Label it | `1`–`9` (Goal, Assist, Shot, Draw Win, Ground Ball, Dodge, Dribble, … — lacrosse and soccer defaults; edit the list in Settings) |
 | Caption | Hold **Short**, **Medium**, or **Hashtag pack**, then **Apply**. The **EXAMPLE** label stays visible. Hold and Apply do not export or post. |
 | Share | **Share** copies the caption or opens a placeholder. Nothing is uploaded. |
+| Track with Claude | **Track N clips with Claude** above the clip list → click the player's feet once in each clip → **Check spots** when it's done: `Y` if the ring is on the right player, or click the right one |
 | Track the player | `T` → click their feet → video auto-advances → click again → `Esc` when done (`U` undoes) |
 | Check it | ▶ Review on the clip — overlay preview plays live |
 | Pick a preset | **Social presets** bar: hold **9:16 Vertical**, **1:1 Square**, or **16:9 Landscape** to preview the crop. **Apply** commits that shape for the next export. Hold and Apply do not post or share. |
@@ -67,6 +68,24 @@ are saved, so you can stop and come back.
   times can be about 10 seconds late, so review starts early; press `I` at the real start.
 - **It does not** find steals or ground balls, or know which plays are your player's.
 - Check it on your own games with `node tools/plays-score.js` (this uses Claude).
+
+## Track with Claude
+
+Click the player once per clip and Claude follows them, looking at a still every half second. Three
+clips run at a time, usually 15 to 40 seconds each, and you can keep working. When Claude wasn't sure
+it's the same player, the clip asks you to check that spot. A corrected click sends the clip back
+with every click so far.
+
+- Hidden at the start of the clip? Move with `←` `→` before you click. Any moment in the clip works.
+- In manual tracking (`T`), press `A` after one or more clicks to let Claude do the rest.
+- Set the jersey number in **Badge & Settings**. Claude uses it when it can read it.
+- **What is sent:** still pictures from those clips, through your Claude Code login. The app asks once.
+  A clip uses roughly 50,000 tokens of your plan (5,000 to 6,000 for each second of film).
+- **Measured** on 39 clips tracked by hand, from one click each: the ring was on the player at 97% of
+  2,554 checked moments, and 35 of 39 clips were right nearly throughout. The others lost the player
+  in a crowd. When Claude said it was sure, it was right 98 to 99% of the time.
+- Watch each clip once (**Review**) before you export. It can still be wrong without saying so.
+- Check it on your own games with `node tools/assist-score.js` (this uses Claude).
 
 ## Social export presets
 
@@ -133,6 +152,7 @@ devices on your network can't reach it.
 `node test-gates.js` checks that `invent_upload`, `auto_post`, and `share_external` stay **403** (it starts the server if needed).
 `node test-presets.js` checks preset labels, crop math, and Hold/Apply (no server needed).
 `node test-plays.js` checks the play finder with a stand-in for Claude (no server, no usage).
+`node test-assist.js` drives tracking with Claude end to end with a stand-in for Claude (starts its own server).
 `node test-review.js` drives the play review screen (server running; not at the same time as `test-ui.js`).
 `node test-export.js` (with the server running) round-trips a tracked export,
 a plain cut, a 9:16 export, a 1:1 export, a caption sidecar, and a stitch against a synthetic test video;

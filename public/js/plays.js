@@ -7,6 +7,7 @@ import { jobsSeen, isActive, renderJobsPill } from './export.js';
 import { restoreSpeed } from './player.js';
 import { saveProject } from './project.js';
 import { drawTimeline } from './timeline.js';
+import { exitAssist } from './assist.js';
 import { exitTracking } from './tracking.js';
 
 const REVIEW_SPEED = 2;
@@ -67,6 +68,7 @@ $('playsStart').onclick = async () => {
 // ---------- review ----------------------------------------------------------------
 function startReview() {
   exitTracking(true);
+  exitAssist(true);
   undo.length = 0;
   show(pending()[0]);
 }
@@ -75,7 +77,7 @@ function startReview() {
 function show(play) {
   if (!play) {
     exitReview(true);
-    return toast('✓ All plays reviewed. Press T on a clip to track', false, 5000);
+    return toast('✓ All plays reviewed. Next: Track with Claude, above the clip list', false, 5000);
   }
   state.reviewing = play;
   state.inMs = play.inMs; state.outMs = play.outMs;

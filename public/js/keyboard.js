@@ -1,4 +1,5 @@
 // Keyboard shortcuts.
+import { assistKey, finishWithClaude } from './assist.js';
 import { createClip, selected, deleteClip, moveClip, nudge, assignLabel } from './clips.js';
 import { $, video, state, toast } from './core.js';
 import { exportClip } from './export.js';
@@ -13,7 +14,10 @@ document.addEventListener('keydown', e => {
   if (tag === 'input' || tag === 'textarea' || tag === 'select' || document.querySelector('dialog[open]')) return;
   const k = e.key.toLowerCase();
 
+  if (state.assist) return assistKey(k, e);
+
   if (state.tracking) {
+    if (k === 'a') { finishWithClaude(); return; }
     if (k === 'escape') { exitTracking(); e.preventDefault(); return; }
     if (k === 'arrowright') { const skip = parseInt($('skipFrames').value, 10); stepFrames(skip); e.preventDefault(); return; }
     if (k === 'arrowleft') { const skip = parseInt($('skipFrames').value, 10); stepFrames(-skip); e.preventDefault(); return; }

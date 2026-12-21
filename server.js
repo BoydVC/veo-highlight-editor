@@ -7,6 +7,7 @@ const ffprobePath = require('ffprobe-static').path;
 const { exportClip, stitchClips, probeMeta, encoderName } = require('./lib/exporter');
 const jobs = require('./lib/jobs');
 const { findPlays } = require('./lib/plays');
+const { assistTrack } = require('./lib/assist');
 const { renderCaption, REFUSED_GATES } = require('./lib/captions');
 const presetsReady = import('./public/js/presets.js'); // export formats, shared with the browser
 
@@ -18,7 +19,7 @@ const TEST_DIR = path.join(CLIPS_DIR, '_test'); // test-suite outputs; hidden fr
 for (const d of [GAMES_DIR, PROJECTS_DIR, CLIPS_DIR]) fs.mkdirSync(d, { recursive: true });
 
 const VIDEO_EXTS = new Set(['.mp4', '.mov', '.m4v', '.mkv', '.webm']);
-const PORT = 4242;
+const PORT = +process.env.PORT || 4242;
 const HOST = '127.0.0.1'; // this machine only — the API reads game files and writes projects
 
 // The UI passes absolute paths it got from /api/videos; anything outside games/
@@ -194,11 +195,27 @@ app.post('/api/plays', (req, res) => {
   if (!videoPath) return res.status(400).json({ error: 'game video not found in games folder' });
   const outPath = playsFile(videoPath);
   const job = jobs.enqueue({
-    type: 'plays', name: path.basename(videoPath, path.extname(videoPath)), file: path.basename(outPath), outPath, ref: videoPath,
+    type: 'plays', name: path.basename(videoPath, path.extname(videoPath)), file: path.basename(outPath), outPath, ref: videoPath, lane: 'scan',
     run: async ({ outPath: part, signal, onProgress }) => {
       const found = await findPlays(videoPath, { signal, onProgress });
       fs.writeFileSync(part, JSON.stringify({ scannedAt: new Date().toISOString(), ...found }, null, 2));
     },
+  });
+  res.json({ jobId: job.id });
+});
+
+// ---- tracking with Claude (see lib/assist.js) --------------------------------------
+// The answer comes back on the job itself; the browser puts it on the clip and saves it.
+app.post('/api/track', (req, res) => {
+  const { clip, ref, name, number } = req.body;
+  const videoPath = gamePath(req.body.videoPath);
+  const ok = c => c && [c.t, c.x, c.y].every(Number.isFinite) && c.x >= 0 && c.x <= 1 && c.y >= 0 && c.y <= 1;
+  if (!videoPath) return res.status(400).json({ error: 'game video not found in games folder' });
+  if (!clip || !(clip.outMs > clip.inMs) || clip.outMs - clip.inMs > 60000) return res.status(400).json({ error: 'clips up to 60 seconds can be tracked' });
+  if (!Array.isArray(clip.clicks) || !clip.clicks.length || !clip.clicks.every(ok)) return res.status(400).json({ error: 'click the player at least once' });
+  const job = jobs.enqueue({
+    type: 'track', lane: 'track', key: 'track:' + ref, name: String(name || 'clip'), ref,
+    run: ({ signal }) => assistTrack({ videoPath, inMs: clip.inMs, outMs: clip.outMs, anchors: clip.clicks, number: String(number || '').replace(/[^\w]/g, '').slice(0, 4) }, { signal }),
   });
   res.json({ jobId: job.id });
 });

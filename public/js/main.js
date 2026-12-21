@@ -11,6 +11,7 @@ import './keyboard.js';
 import './settings.js';
 import './captionbar.js';
 import './plays.js';
+import './assist.js';
 
 // ---------- boot -------------------------------------------------------------------
 window.addEventListener('resize', () => { drawOverlay(); drawTimeline(); });

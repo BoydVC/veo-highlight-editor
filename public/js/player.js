@@ -41,7 +41,7 @@ export function drawOverlay() {
     : state.clips.find(c => c.id === state.selectedId);
 
   const cropping = heldPreset().crop;
-  wrap.classList.toggle('cropAdj', cropping && !!clip && !state.tracking);
+  wrap.classList.toggle('cropAdj', cropping && !!clip && !state.tracking && !state.assist);
   if (cropping) drawCropGuide(ctx, r, clip);
   if (!clip || !clip.anchors || !clip.anchors.length) return;
 
@@ -114,7 +114,7 @@ export function drawCropGuide(ctx, r, clip) {
 // the local project — it does not export or post.
 export let cropDrag = null;
 wrap.addEventListener('pointerdown', e => {
-  if (state.tracking || !heldPreset().crop) return;
+  if (state.tracking || state.assist || !heldPreset().crop) return;
   const c = selected();
   if (!c) return;
   const r = videoRect();
@@ -138,7 +138,7 @@ wrap.addEventListener('pointerup', () => {
   cropDrag = null;
 });
 wrap.addEventListener('dblclick', () => {
-  if (state.tracking || !heldPreset().crop) return;
+  if (state.tracking || state.assist || !heldPreset().crop) return;
   const c = selected();
   if (c && c.cropOffset) { c.cropOffset = 0; saveProject(); drawOverlay(); toast('Crop recentered on the tracked player'); }
 });

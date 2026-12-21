@@ -1,4 +1,5 @@
 // Export queue client: starts jobs, follows /api/jobs/events, progress and cancel.
+import { syncTrackJob } from './assist.js';
 import { getBadgeCanvas, getCircleCanvas, renderLabelBanner } from './art.js';
 import { onStitchJob } from './builder.js';
 import { renderClips } from './clips.js';
@@ -30,6 +31,7 @@ jobEvents.addEventListener('snapshot', e => {
   for (const j of JSON.parse(e.data)) jobsSeen.set(j.id, j);
   jobsSynced = true;
   state.clips.forEach(syncClipJob);
+  state.clips.forEach(syncTrackJob);
   renderJobsPill();
 });
 jobEvents.onmessage = e => {
@@ -38,6 +40,7 @@ jobEvents.onmessage = e => {
   const mine = state.clips.filter(c => c.jobId === j.id);
   mine.forEach(syncClipJob);
   if (j.type === 'plays') onPlaysJob(j);
+  else if (j.type === 'track') state.clips.filter(c => c.trackJobId === j.id).forEach(syncTrackJob);
   else if (stitchJobs.has(j.id)) onStitchJob(j);
   else if (!mine.length && myJobs.has(j.id) && j.status === 'done') toast('✓ Exported ' + j.name);
   else if (!mine.length && myJobs.has(j.id) && j.status === 'failed') toast(`✗ ${j.name}: ${j.error}`, true, 6000);
@@ -77,11 +80,11 @@ export function renderJobsPill() {
   $('jobsPill').classList.toggle('hidden', !live.length);
   if (!live.length) return;
   const run = live.find(j => j.status === 'running');
-  const waiting = live.length - (run ? 1 : 0);
+  const more = live.length - (run ? 1 : 0), waiting = live.filter(j => j.status === 'queued').length;
   // the pill truncates on narrow windows; the tooltip keeps the full text
   $('jobsText').textContent = $('jobsText').title =
-    (run ? `${{ stitch: 'Stitching', plays: 'Finding plays in' }[run.type] || 'Exporting'} ${run.name} · ${Math.round(run.progress * 100)}%` : 'Starting…') +
-    (waiting ? ` · ${waiting} queued` : '');
+    (run ? `${{ stitch: 'Stitching', plays: 'Finding plays in', track: 'Tracking' }[run.type] || 'Exporting'} ${run.name}${run.type === 'track' ? '' : ` · ${Math.round(run.progress * 100)}%`}` : 'Starting…') +
+    (more === waiting ? (waiting ? ` · ${waiting} queued` : '') : ` · ${more} more`);
   $('jobsPill').style.setProperty('--p', run ? run.progress : 0);
   $('jobCancel').onclick = () => { if (run) cancelJob(run.id); };
 }

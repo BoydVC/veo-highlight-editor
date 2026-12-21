@@ -1,4 +1,5 @@
 // Game list, loading a game, and autosaving its project file.
+import { exitAssist, syncTrackJob } from './assist.js';
 import { resetThumbs, renderClips } from './clips.js';
 import { $, video, state, fmtTime, toast } from './core.js';
 import { syncClipJob } from './export.js';
@@ -24,6 +25,7 @@ export async function loadVideo(encPath) {
   // must not fire after state.videoPath changes, or it writes these clips into the new game
   exitTracking(true);
   exitReview(true);
+  exitAssist(true);
   flushSave();
   state.videoPath = p;
   state.videoName = p.split(/[\\/]/).pop().replace(/\.[^.]+$/, '');
@@ -49,6 +51,7 @@ export async function loadVideo(encPath) {
   state.playReview = proj.playReview || {};
   state.selectedId = state.clips[0] ? state.clips[0].id : null;
   state.clips.forEach(syncClipJob); // reattach exports still running from before a reload
+  state.clips.forEach(syncTrackJob);
   renderClips();
   drawTimeline();
   await loadPlays();

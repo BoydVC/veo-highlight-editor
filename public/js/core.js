@@ -27,6 +27,7 @@ export const state = {
   plays: null,               // the play finder's list for this game, or null if never scanned
   playReview: {},            // play id → 'yes' | 'no', saved with the project
   reviewing: null,           // the play on screen in review mode
+  assist: null,              // tracking with Claude: see assist.js
   view: { start: 0, end: 0 }, // timeline zoom window (seconds)
   speedSteps: [1, 2, 4, 8, 16], speedIdx: 0,
 };
