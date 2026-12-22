@@ -13,6 +13,7 @@ const NAME = 'Test Game vs Skyhawks', BASE = 'http://localhost:4243';
 const proj = path.join(__dirname, 'projects', NAME + '.json');
 const fake = path.join(os.tmpdir(), 'gamereels-fake-claude.js');
 fs.writeFileSync(fake, `
+if (process.argv.includes('status')) { console.log(JSON.stringify({ loggedIn: true, subscriptionType: 'pro', apiProvider: 'firstParty' })); process.exit(); }
 let s = ''; process.stdin.on('data', d => s += d).on('end', () => setTimeout(() => {
   const n = require('fs').readdirSync(process.cwd()).filter(f => /^p\\d+\\.jpg$/.test(f)).length;
   const marked = /In pictures? ([\\d, ]+) a yellow/.exec(s)[1].split(',').map(Number);

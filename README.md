@@ -62,8 +62,9 @@ are saved, so you can stop and come back.
 
 - **What is sent:** small still pictures (one every 4 seconds), through the Claude Code login on
   this PC. The video itself stays here. Nothing is sent until you press **Find plays** in the dialog.
-- **Needs:** [Claude Code](https://claude.com/claude-code) installed and signed in. No API key. One
-  game uses roughly 100,000 to 140,000 tokens of your plan.
+- **Needs:** [Claude Code](https://claude.com/claude-code) installed and signed in with a Claude
+  subscription. It never uses an API key: keys on the PC are ignored, and a login that bills an API
+  account is refused. Usage counts toward your plan's limits. One game uses roughly 100,000 to 140,000 tokens of your plan.
 - **Measured** on four games against clips made by hand: 20 of 20 draw wins and 7 of 9 goals. Goal
   times can be about 10 seconds late, so review starts early; press `I` at the real start.
 - **It does not** find steals or ground balls, or know which plays are your player's.
@@ -151,6 +152,7 @@ devices on your network can't reach it.
 `node test-captions.js` checks the three EXAMPLE presets, Hold versus Apply, and the share-intent placeholder (no server).
 `node test-gates.js` checks that `invent_upload`, `auto_post`, and `share_external` stay **403** (it starts the server if needed).
 `node test-presets.js` checks preset labels, crop math, and Hold/Apply (no server needed).
+`node test-claude.js` checks that Claude calls run on a subscription login only (no server, no usage).
 `node test-plays.js` checks the play finder with a stand-in for Claude (no server, no usage).
 `node test-assist.js` drives tracking with Claude end to end with a stand-in for Claude (starts its own server).
 `node test-review.js` drives the play review screen (server running; not at the same time as `test-ui.js`).
