@@ -127,6 +127,7 @@ lib/exporter.js    ffmpeg command builder: cut + sendcmd tracking + label overla
 lib/claude.js      one headless Claude Code call that can only read a folder of pictures
 lib/assist.js      tracking with Claude: stills → feet positions → anchors
 lib/plays.js       play finder: contact sheets → Claude Code CLI → draws and goals
+lib/veo.js         Veo's own tags as plays, merged with a Claude scan when there is one
 lib/jobs.js        export/stitch/scan queue: one ffmpeg at a time, progress over SSE, cancel
 public/index.html  single-page UI
 public/js/         frontend as native ES modules (no build step), entry point main.js:
@@ -140,6 +141,7 @@ public/js/         frontend as native ES modules (no build step), entry point ma
   assist.js        track with Claude: one click per clip, then check the unsure spots
   spots.js         which tracked moments need a look (shared with tools/)
   plays.js         Find Plays button and the keep/skip review
+  playlist.js      which found plays still need an answer
   export.js        export queue client (jobs, progress, cancel, Export All)
   builder.js       Compilation Builder + intro/outro cards
   settings.js      badge & label settings dialog

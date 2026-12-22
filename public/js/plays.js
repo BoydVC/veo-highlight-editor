@@ -1,10 +1,12 @@
-// Play finder client: starts the scan, then walks through what it found one play at a time.
+// Play finder client: plays come from Veo's own tags when the game has them, and from a Claude
+// scan on request. Then it walks through them one play at a time.
 // Keep makes a normal labeled clip; answers are saved with the project, so a review can be
 // stopped and picked up later.
 import { createClip, renderClips, renameAuto } from './clips.js';
 import { $, video, state, fmtTime, toast } from './core.js';
 import { jobsSeen, isActive, renderJobsPill } from './export.js';
 import { restoreSpeed } from './player.js';
+import { answered, pending } from './playlist.js';
 import { saveProject } from './project.js';
 import { drawTimeline } from './timeline.js';
 import { exitAssist } from './assist.js';
@@ -13,11 +15,13 @@ import { exitTracking } from './tracking.js';
 const REVIEW_SPEED = 2;
 // Goals are timed from the players' reaction, sometimes 10 s late, so start watching earlier
 // than the proposed clip. Press I at the real start if the shot comes before the green line.
-const LEAD_MS = { goal: 8000 };
-const watchFrom = p => Math.max(0, Math.min(p.inMs, state.inMs ?? p.inMs) - (LEAD_MS[p.type] || 0)) / 1000;
+// Veo's goal times are closer, so those need less.
+const leadMs = p => p.type !== 'goal' ? 0 : p.from === 'Veo' ? 4000 : 8000;
+const watchFrom = p => Math.max(0, Math.min(p.inMs, state.inMs ?? p.inMs) - leadMs(p)) / 1000;
 const undo = []; // { play, clipId } for each answer given in this sitting
 
-function pending() { return (state.plays || []).filter(p => !state.playReview[p.id]); }
+// Veo's tags are in, and Claude hasn't been asked for a second look
+const veoOnly = () => state.playSources.veo && !state.playSources.claude;
 function scanJob() { return [...jobsSeen.values()].find(j => j.type === 'plays' && j.ref === state.videoPath && isActive(j)); }
 
 export async function loadPlays() {
@@ -25,6 +29,7 @@ export async function loadPlays() {
   const res = await fetch('/api/plays?video=' + encodeURIComponent(path)).then(r => r.json()).catch(() => ({ plays: null }));
   if (path !== state.videoPath) return; // another game was opened meanwhile
   state.plays = res.plays;
+  state.playSources = res.sources || {};
   renderFindButton(); drawTimeline();
 }
 
@@ -33,7 +38,7 @@ export function renderFindButton() {
   b.classList.toggle('hidden', !state.videoPath);
   b.classList.toggle('todo', left > 0);
   b.disabled = !!scanJob();
-  b.textContent = scanJob() ? 'Finding Plays…' : left ? `Review ${left} Play${left === 1 ? '' : 's'}` : 'Find Plays';
+  b.textContent = scanJob() ? 'Finding Plays…' : left ? `Review ${left} Play${left === 1 ? '' : 's'}` : veoOnly() ? 'Find Missed Plays' : 'Find Plays';
 }
 
 export function onPlaysJob(j) {
@@ -44,14 +49,22 @@ export function onPlaysJob(j) {
   renderFindButton();
   if (j.status === 'failed') toast('✗ ' + j.error, true, 8000);
   if (j.status === 'done') {
-    loadPlays().then(() => toast(state.plays && state.plays.length
-      ? `✓ Found ${state.plays.length} plays. Press Review to go through them`
-      : 'No draws or goals found in this game', false, 6000));
+    loadPlays().then(() => {
+      const extra = (state.plays || []).filter(p => p.from === 'Claude').length;
+      toast(state.playSources.veo
+        ? (extra ? `✓ Claude found ${extra} play${extra === 1 ? '' : 's'} that Veo didn't tag. Press Review to check` : '✓ Claude found nothing that Veo missed')
+        : state.plays && state.plays.length
+          ? `✓ Found ${state.plays.length} plays. Press Review to go through them`
+          : 'No draws or goals found in this game', false, 6000);
+    });
   }
 }
 
 $('findPlaysBtn').onclick = () => {
   if (pending().length) return startReview();
+  $('playsIntro').textContent = veoOnly()
+    ? `Veo's own tags gave the ${state.plays.length} draws and goals for this game. Claude can look through the whole game for any that Veo missed, usually in 1 to 3 minutes. Only new plays are added to your review.`
+    : 'Claude looks through the whole game and lists the draws and goals, usually in 1 to 3 minutes. You then keep or skip each one.';
   $('playsDlg').showModal();
 };
 $('playsCancel').onclick = () => $('playsDlg').close();
@@ -81,10 +94,10 @@ function show(play) {
   }
   state.reviewing = play;
   state.inMs = play.inMs; state.outMs = play.outMs;
-  const total = state.plays.length;
-  $('reviewCount').textContent = `${total - pending().length + 1} of ${total}`;
+  const done = state.plays.filter(answered).length;
+  $('reviewCount').textContent = `${done + 1} of ${done + pending().length}`;
   $('reviewLabel').textContent = play.label + (play.sure ? '' : '?');
-  $('reviewTime').textContent = fmtTime(play.t, false);
+  $('reviewTime').textContent = fmtTime(play.t, false) + (play.both ? ' · Veo and Claude' : play.from ? ' · ' + play.from : '');
   $('reviewBack').disabled = !undo.length;
   $('reviewBanner').classList.remove('hidden');
   video.currentTime = watchFrom(play);
@@ -120,7 +133,7 @@ export function skipPlay() { if (state.reviewing) answer(state.reviewing, 'no');
 export function prevPlay() {
   const last = undo.pop();
   if (!last) return;
-  delete state.playReview[last.play.id];
+  delete state.playReview[last.play.id]; delete state.playReview[last.play.also];
   if (last.clipId) { // take back the clip it made
     state.clips = state.clips.filter(c => c.id !== last.clipId);
     if (state.selectedId === last.clipId) state.selectedId = state.clips[0] ? state.clips[0].id : null;

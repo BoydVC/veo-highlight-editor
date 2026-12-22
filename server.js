@@ -7,6 +7,7 @@ const ffprobePath = require('ffprobe-static').path;
 const { exportClip, stitchClips, probeMeta, encoderName } = require('./lib/exporter');
 const jobs = require('./lib/jobs');
 const { findPlays } = require('./lib/plays');
+const veo = require('./lib/veo');
 const { assistTrack } = require('./lib/assist');
 const { renderCaption, REFUSED_GATES } = require('./lib/captions');
 const presetsReady = import('./public/js/presets.js'); // export formats, shared with the browser
@@ -187,8 +188,24 @@ app.post('/api/project', (req, res) => {
 // The scan's result is its own file beside the project, so an autosave can't overwrite it.
 // Which plays were kept or skipped is saved by the browser in the project itself.
 const playsFile = videoPath => projectFile(videoPath).replace(/\.json$/, '.plays.json');
-app.get('/api/plays', (req, res) => {
-  res.json(readJson(playsFile(req.query.video || '')) || { plays: null });
+// Plays come from Veo's own tags when this game has them (free and instant) and from a Claude
+// scan when one was run; `sources` tells the browser which of the two it is looking at.
+const VEO_TAGS = path.join(PROJECTS_DIR, 'veo-tags', 'veo-tags.json');
+app.get('/api/plays', async (req, res) => {
+  const scan = readJson(playsFile(req.query.video || ''));
+  const claude = (scan && scan.plays) || null;
+  let tagged = null;
+  const videoPath = gamePath(req.query.video), games = veo.readTags(VEO_TAGS);
+  if (videoPath && games.length) {
+    try {
+      const game = veo.gameFor(games, videoPath, (await probeMeta(videoPath)).duration);
+      if (game) tagged = veo.playsFromTags(game);
+    } catch (e) { console.warn('Veo tags skipped:', String(e.message || e).split('\n')[0]); }
+  }
+  res.json({
+    plays: tagged ? veo.combine(tagged, claude || []) : claude,
+    sources: { veo: !!tagged, claude: !!claude },
+  });
 });
 app.post('/api/plays', (req, res) => {
   const videoPath = gamePath(req.body.videoPath);

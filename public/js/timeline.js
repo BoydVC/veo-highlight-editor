@@ -1,6 +1,7 @@
 // Zoomable timeline canvas and the video/timeline divider.
 import { $, video, timeline, state, clamp, fmtTime } from './core.js';
 import { drawOverlay } from './player.js';
+import { pending } from './playlist.js';
 
 // ---------- timeline -------------------------------------------------------------
 // palette comes from the CSS tokens in styles.css so the canvas matches the theme
@@ -57,8 +58,8 @@ export function drawTimeline() {
 
   // plays found but not judged yet: small ticks along the top edge
   ctx.fillStyle = TL.anchor;
-  for (const p of state.plays || []) {
-    if (!state.playReview[p.id]) ctx.fillRect(xOf(p.t) - 1, 0, 3, 5);
+  for (const p of pending()) {
+    ctx.fillRect(xOf(p.t) - 1, 0, 3, 5);
   }
 
   // pending in/out marks

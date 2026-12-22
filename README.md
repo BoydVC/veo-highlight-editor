@@ -37,7 +37,7 @@ A label that is not one of the built-in play names stays off the sample caption 
 
 | Step | How |
 |---|---|
-| Find plays (lacrosse) | **Find Plays** → Claude lists the game's draws and goals in 1 to 3 minutes → **Review**: `Y` keep, `N` skip, `U` undo, `1`–`9` keep with another label, `I`/`O` move the start or end first |
+| Find plays (lacrosse) | **Review** right away if the game has Veo tags; otherwise **Find Plays** → Claude lists the game's draws and goals in 1 to 3 minutes → **Review**: `Y` keep, `N` skip, `U` undo, `1`–`9` keep with another label, `I`/`O` move the start or end first |
 | Scan the game | `Space` play, `L` cycles 1×/2×/4×/8×/16× (last speed is remembered), `J` back 10s, `Shift+←→` 1s |
 | Found a play | `I` at the start, `O` at the end, `C` → clip created & auto-named |
 | Fine trim | `←→` step one frame (33 ms); `,`/`.` nudge IN, `Shift+,`/`.` nudge OUT |
@@ -56,9 +56,28 @@ A label that is not one of the built-in play names stays off the sample caption 
 
 ## Find Plays
 
-Claude looks through a whole lacrosse game and lists every draw and goal it sees, so you review
-about 25 short clips instead of scrubbing. Each one loops at 2× until you answer, and your answers
-are saved, so you can stop and come back.
+You review about 25 short clips of draws and goals instead of scrubbing through the game. Each one
+loops at 2× until you answer, and your answers are saved, so you can stop and come back. Plays you
+already clipped by hand are left out. The plays come from two places:
+
+1. **Veo's own tags**, when the game has them. The review is ready as soon as you open the game, and
+   it uses no Claude. When you finish, **Find Missed Plays** asks Claude for a second look, and only
+   plays Veo didn't tag are added.
+2. **Claude**, for games without Veo tags. Press **Find Plays**.
+
+### Veo tags
+
+- They live in `projects/veo-tags/veo-tags.json`, which stays on this PC. To use them on another PC,
+  copy that folder. New games need their tags read from Veo again.
+- A game file is matched by its length and by the date in its name. If that isn't certain, no tags are used.
+- **Measured** on four games against clips made by hand: 19 of 20 draw wins and 8 of 9 goals. The
+  other goal was tagged as a shot.
+- They do not cover steals or ground balls, or say which team scored.
+- Check them on your own games with `node tools/plays-score.js --veo` (no Claude).
+
+### Claude
+
+Claude looks through the whole game and lists every draw and goal it sees.
 
 - **What is sent:** small still pictures (one every 4 seconds), through the Claude Code login on
   this PC. The video itself stays here. Nothing is sent until you press **Find plays** in the dialog.
@@ -154,6 +173,7 @@ devices on your network can't reach it.
 `node test-presets.js` checks preset labels, crop math, and Hold/Apply (no server needed).
 `node test-claude.js` checks that Claude calls run on a subscription login only (no server, no usage).
 `node test-plays.js` checks the play finder with a stand-in for Claude (no server, no usage).
+`node test-veo.js` checks Veo tags: matching games, clip windows, merging with a Claude scan (no server, no usage).
 `node test-assist.js` drives tracking with Claude end to end with a stand-in for Claude (starts its own server).
 `node test-review.js` drives the play review screen (server running; not at the same time as `test-ui.js`).
 `node test-export.js` (with the server running) round-trips a tracked export,

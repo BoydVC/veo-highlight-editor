@@ -21,7 +21,7 @@
     <span id="jobsText"></span>
     <button id="jobCancel" class="icon-btn" title="Cancel the running job">✕</button>
   </span>
-  <button id="findPlaysBtn" class="hidden" title="Claude looks through the whole game and lists the draws and goals (lacrosse)">Find Plays</button>
+  <button id="findPlaysBtn" class="hidden" title="Lists the draws and goals (lacrosse): from Veo's own tags when this game has them, or by asking Claude">Find Plays</button>
   <button id="settingsBtn">Badge &amp; Settings</button>
   <button id="exportAllBtn" class="accent">Export All Clips</button>
   <button id="builderBtn">Compilation Builder</button>
@@ -263,7 +263,7 @@
 
 <dialog id="playsDlg">
   <h3>Find plays in this game</h3>
-  <p>Claude looks through the whole game and lists the draws and goals, usually in 1 to 3 minutes. You then keep or skip each one.</p>
+  <p id="playsIntro"></p>
   <p class="meta">Small still pictures from the game are sent to Claude through your Claude Code login. The video stays on this PC. It does not find steals or ground balls, and it does not know which plays are your player's.</p>
   <menu>
     <button type="button" id="playsCancel">Cancel</button>

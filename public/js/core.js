@@ -24,7 +24,8 @@ export const state = {
   inMs: null, outMs: null,
   clips: [], selectedId: null,
   tracking: null,            // { clipId }
-  plays: null,               // the play finder's list for this game, or null if never scanned
+  plays: null,               // plays found in this game (Veo's tags, a Claude scan or both), or null if none
+  playSources: {},           // { veo, claude }: where those came from
   playReview: {},            // play id → 'yes' | 'no', saved with the project
   reviewing: null,           // the play on screen in review mode
   assist: null,              // tracking with Claude: see assist.js

@@ -102,6 +102,38 @@ const play = (id, type, label, t, inMs, outMs, sure = true) => ({ id, type, labe
     await page.waitForFunction(() => /Finding plays/.test(document.getElementById('toast').textContent));
     assert.strictEqual(scans.length, 1);
     assert.ok(scans[0].videoPath.endsWith(NAME + '.mp4'));
+
+    // a game with Veo tags: ready to review at once, Claude only as a second look. The three
+    // clips made above stay, so the play one of them already covers isn't asked about again.
+    let answer = { sources: { veo: true, claude: false }, plays: [
+      { ...play('vd3', 'draw', 'Draw Win', 3, 4000, 9000), from: 'Veo' },
+      { ...play('vg33', 'goal', 'Goal', 33, 28000, 38000), from: 'Veo' }] };
+    await page.route('**/api/plays?*', r => r.fulfill({ json: answer }));
+    await open();
+    assert.strictEqual(await text('#findPlaysBtn'), 'Review 1 Play', 'already clipped by hand: not asked again');
+    await page.click('#findPlaysBtn');
+    await showing('Goal', '1 of 1');
+    assert.match(await text('#reviewTime'), /Veo$/, 'shows where the play came from');
+    await page.keyboard.press('n');
+    await page.waitForSelector('#reviewBanner.hidden', { state: 'attached' });
+    assert.strictEqual(await text('#findPlaysBtn'), 'Find Missed Plays');
+    await page.click('#findPlaysBtn');
+    assert.match(await text('#playsIntro'), /Veo's own tags gave the 2 draws and goals/);
+    assert.match(await text('#playsDlg'), /sent to Claude/);
+    await page.click('#playsCancel');
+    assert.strictEqual(scans.length, 1, 'Veo tags alone never start a scan');
+    await page.waitForTimeout(1000); // autosave
+    // after the scan: a play Claude also found keeps its answer, a new one is added
+    answer = { sources: { veo: true, claude: true }, plays: [
+      { ...answer.plays[0], also: 'd4', both: true }, { ...play('g15', 'goal', 'Goal', 15, 12000, 20000), from: 'Claude' },
+      { ...answer.plays[1], also: 'g36', both: true }] };
+    await open();
+    assert.strictEqual(await text('#findPlaysBtn'), 'Review 1 Play');
+    await page.click('#findPlaysBtn');
+    await showing('Goal', '2 of 2');
+    assert.match(await text('#reviewTime'), /Claude$/);
+    await page.keyboard.press('Escape');
+    console.log('Veo tags with Claude as a second look ok');
     assert.deepStrictEqual(errors, []);
     console.log('REVIEW TEST PASSED');
   } finally {
