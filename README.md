@@ -50,7 +50,7 @@ A label that is not one of the built-in play names stays off the sample caption 
 | Pick a preset | **Social presets** bar: hold **9:16 Vertical**, **1:1 Square**, or **16:9 Landscape** to preview the crop. **Apply** commits that shape for the next export. Hold and Apply do not post or share. |
 | Export | `E` (or Export per clip, or **Export All**) writes an MP4 on this PC into `clips/YouTube/`, `clips/Reels/`, or `clips/Square/` in the shape you Applied. Exports queue up and run in the background — keep clipping; progress shows on each clip and in the top bar, and **Cancel** / ✕ stops one. Nothing is posted. |
 | Reorder | ▲▼ on a clip (or `Alt+↑↓`) — sets the numbering used in export filenames |
-| Compilation | **🎞 Compilation Builder** — all exported clips from every game: check, reorder with ▲▼, stitch |
+| Compilation | **🎞 Compilation Builder** — all exported clips from every game, with the open game's clips on top and already checked: reorder with ▲▼, stitch |
 | Transitions | builder dropdown: hard cut, crossfade, fade through black, slide, circle reveal (0.5 s) |
 | Intro/Outro | builder cards: photo + kicker/title/subtitle text on a dark highlight card, 3.5 s each |
 
@@ -171,6 +171,7 @@ devices on your network can't reach it.
 `node test-captions.js` checks the three EXAMPLE presets, Hold versus Apply, and the share-intent placeholder (no server).
 `node test-gates.js` checks that `invent_upload`, `auto_post`, and `share_external` stay **403** (it starts the server if needed).
 `node test-presets.js` checks preset labels, crop math, and Hold/Apply (no server needed).
+`node test-picks.js` checks which clips the Compilation Builder starts with (no server needed).
 `node test-claude.js` checks that Claude calls run on a subscription login only (no server, no usage).
 `node test-plays.js` checks the play finder with a stand-in for Claude (no server, no usage).
 `node test-veo.js` checks Veo tags: matching games, clip windows, merging with a Claude scan (no server, no usage).

@@ -1,7 +1,9 @@
 // Compilation Builder and intro/outro cards.
 import { selected } from './clips.js';
-import { $, TEST_RUN, toast, escapeHtml } from './core.js';
+import { $, TEST_RUN, state, toast, escapeHtml } from './core.js';
 import { stitchJobs, isActive } from './export.js';
+import { startingPicks } from './picks.js';
+import { exportPreset } from './player.js';
 import { shapeOf } from './presets.js';
 import { settings } from './settings.js';
 
@@ -11,7 +13,7 @@ export let builderItems = [];
 $('builderBtn').onclick = async () => {
   try {
     const res = await fetch('/api/exports' + (TEST_RUN ? '?includeTest=1' : '')).then(r => r.json());
-    builderItems = res.files.map(f => ({ ...f, checked: true }));
+    builderItems = startingPicks(res.files, { clips: state.clips, videoName: state.videoName, ratio: exportPreset().ratio });
     if (!builderItems.length) return toast('No exported clips yet — export some first, then build a compilation', true, 4500);
     if (!$('stitchName').value) $('stitchName').value = 'Highlights';
     $('transitionSel').value = localStorage.getItem('gr-transition') || '';

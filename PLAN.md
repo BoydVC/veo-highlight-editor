@@ -144,6 +144,7 @@ public/js/         frontend as native ES modules (no build step), entry point ma
   playlist.js      which found plays still need an answer
   export.js        export queue client (jobs, progress, cancel, Export All)
   builder.js       Compilation Builder + intro/outro cards
+  picks.js         which clips the builder starts with: the open game's, in the applied shape
   settings.js      badge & label settings dialog
   keyboard.js      shortcuts
   spline.js        Catmull-Rom spline shared by the preview, the exporter and tools/
@@ -170,7 +171,8 @@ the crop also pans vertically when it's shorter than the source (never on 16:9 V
 the square is full height).
 The **Compilation Builder** lists every exported clip across all games with format chips,
 supports re-ordering, stitches same-format clips losslessly (`-c copy`) and falls back to a
-re-encode with padding when formats are mixed.
+re-encode with padding when formats are mixed. It opens with only the current game's clips
+checked (in the applied shape, at the top of the list); clips from other games start unchecked.
 
 ### Scan-assist experiments (Sept 2026) — all negative, don't repeat
 Goal: a ranked list of candidate moments so scanning a 40–50 min game means jumping

@@ -274,12 +274,20 @@ async function launchBrowser() {
   const chips = await page.$$eval('.brow', els => els.filter(el => el.querySelector('.bname').textContent.startsWith('_test/')).map(el => el.querySelector('.chip').textContent).sort());
   if (chips.join() !== '16:9,1:1') throw new Error('builder chips: ' + chips.join()); // sorted as text
   console.log('builder chips:', chips.join(' '), '| warning:', await page.$eval('#builderWarn', el => el.textContent.slice(0, 30)));
+  // it opens with only this game's clip, in the applied shape (16:9), checked and on top
+  const picks = await page.$$eval('.brow', els => els.map(el => [el.querySelector('input').checked, el.querySelector('.bname').textContent]));
+  if (picks.filter(p => p[0]).length !== 1 || !picks[0][0] || !/^_test\/YouTube\/Test Game/.test(picks[0][1])) throw new Error('builder starting picks: ' + JSON.stringify(picks.filter(p => p[0])));
+  console.log('builder starts with:', picks[0][1], '· others unchecked:', picks.length - 1);
   await page.click('#closeBuilder');
 
   // reload — project should restore from autosave
   await page.reload();
   await page.waitForSelector('#videoSelect option:nth-child(2)', { state: 'attached' });
-  await page.selectOption('#videoSelect', { index: 1 });
+  await page.evaluate(() => { // by name: the newest file in games/ may be a real game
+    const sel = document.getElementById('videoSelect');
+    sel.value = [...sel.options].find(o => o.textContent.startsWith('Test Game vs Skyhawks')).value;
+    sel.dispatchEvent(new Event('change'));
+  });
   await page.waitForSelector('.clip', { timeout: 10000 });
   await page.waitForSelector('.clip.selected .caption-chip', { timeout: 10000 });
   console.log('autosave restored:', await page.$eval('.clip .name', el => el.textContent));
